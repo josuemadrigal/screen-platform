@@ -18,8 +18,9 @@ Todo lo que pide Play Console para publicar la app de TV. Los textos están list
 - **Paquete:** `com.screenmanager.tvclient` (no se puede cambiar después de la primera subida)
 - **Categoría:** Aplicación · Empresa
 - **Gratis**, sin anuncios, sin compras dentro de la app
+- **Desarrollador:** Panelvo Technologies (cuenta de organización en Play Console)
+- **Correo de contacto:** hola@panelvo.com
 - **Política de privacidad:** https://panel.2bfarma.com:8443/privacidad.html
-  (antes de publicarla, cambia `CORREO_DE_CONTACTO` en `screenManager/public/privacidad.html`)
 
 ## Textos de la ficha
 
@@ -70,10 +71,10 @@ Todo lo que pide Play Console para publicar la app de TV. Los textos están list
 
 ## Publicar
 
-1. **Cuenta de desarrollador** en https://play.google.com/console (pago único de 25 USD).
-   Conviene crearla como **organización** (Panelvo Technologies, con número D-U-N-S): las cuentas
-   personales nuevas deben pasar 14 días de prueba cerrada con al menos 12 personas antes de
-   publicar en producción.
+1. **Cuenta de desarrollador** de Panelvo Technologies en https://play.google.com/console.
+   Al ser cuenta de organización no aplica la prueba cerrada de 14 días con 12 personas que se
+   exige a las cuentas personales nuevas: se puede pasar de prueba interna a producción directo.
+   Google sí verifica la organización (D-U-N-S, sitio web y teléfono) antes de dejar publicar.
 2. **Crear la clave de subida** (una sola vez, en tu Mac):
 
    ```bash
