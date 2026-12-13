@@ -200,8 +200,8 @@ npm run apk
 
    Es un build *release*: código reducido con R8, solo arquitecturas ARM (las de TVs y
    teléfonos) y firmado con la clave de depuración local (`~/.android/debug.keystore`), que
-   basta para instalar a mano. Para publicar en Google Play habría que crear una clave propia
-   y ponerla en `signingConfigs.release` de `android/app/build.gradle`. Pesa unos 2 MB.
+   basta para instalar a mano. Pesa unos 2 MB. Para Google Play se usa otro build con su
+   propia clave (`npm run aab`); ver [Publicar en Google Play](#publicar-en-google-play).
 
 4. Instala en cada TV por USB o con `adb install -r android/app/build/outputs/apk/release/app-release.apk`.
    La app conserva el código vinculado y los videos descargados.
@@ -243,3 +243,29 @@ reinicia con él: un par de segundos de pantalla negra, una vez por actualizaci�
   a la del servidor en el primer arranque.
 - Implementación: `src/hooks/useLiveUpdate.ts` con el plugin de código abierto
   `@capgo/capacitor-updater` en modo manual, sin servicios externos.
+
+---
+
+## Publicar en Google Play
+
+La app tiene dos formas de firmarse, que conviven:
+
+| | APK manual | Google Play |
+|---|---|---|
+| Comando | `npm run apk` | `npm run aab` |
+| Salida | `android/app/build/outputs/apk/release/app-release.apk` | `android/app/build/outputs/bundle/play/app-play.aab` |
+| Clave | depuración local | clave de subida (`keystore.properties`) |
+
+Ambas tienen el mismo paquete (`com.screenmanager.tvclient`) pero distinta firma, así que no se
+actualizan entre sí: para pasar un televisor a la versión de Play hay que desinstalar la manual.
+
+1. Crea la clave de subida una sola vez: `npm run play:keystore`. Guarda una copia de
+   `~/.android/2bscreen-upload.jks` y su contraseña fuera de esta Mac. `keystore.properties` y los
+   `.jks` están en `.gitignore`.
+2. `npm run aab` construye la interfaz, sube la versión y genera el `.aab` firmado. También deja el
+   archivo de desofuscación en `android/app/build/outputs/mapping/play/mapping.txt`.
+3. Súbelo en Play Console. Los textos, gráficos, capturas y respuestas del formulario de
+   seguridad de datos están en [`play-store/`](play-store/README.md).
+
+La app apunta a Android 16 (`targetSdk 36`), que Google Play exige desde agosto de 2026.
+`scripts/setup-android.mjs` lo fija cada vez que se ejecuta.

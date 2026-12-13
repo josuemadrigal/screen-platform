@@ -29,3 +29,8 @@ deploy/.env
 deploy/storage/
 deploy/apk/
 *.apk
+
+# Google Play upload key (screen-tv-client/scripts/create-upload-key.sh)
+keystore.properties
+*.jks
+*.keystore

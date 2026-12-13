@@ -33,28 +33,72 @@ const patch = (file, edits) => {
 }
 patch(join(android, 'variables.gradle'), [
   [/minSdkVersion = \d+/, 'minSdkVersion = 23'], // play-services (via the updater) needs Android 6+
-  [/compileSdkVersion = \d+/, 'compileSdkVersion = 35'],
-  [/targetSdkVersion = \d+/, 'targetSdkVersion = 35'],
+  // Google Play requires targetSdk 36 (Android 16) for new apps and updates since Aug 31, 2026.
+  [/compileSdkVersion = \d+/, 'compileSdkVersion = 36'],
+  [/targetSdkVersion = \d+/, 'targetSdkVersion = 36'],
 ])
-patch(join(android, 'build.gradle'), [[/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.7.2']])
-patch(join(android, 'gradle/wrapper/gradle-wrapper.properties'), [[/gradle-[\d.]+-all\.zip/, 'gradle-8.9-all.zip']])
+// API 36 needs AGP 8.10+ (and Gradle 8.11.1+).
+patch(join(android, 'build.gradle'), [[/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.10.1']])
+patch(join(android, 'gradle/wrapper/gradle-wrapper.properties'), [[/gradle-[\d.]+-all\.zip/, 'gradle-8.11.1-all.zip']])
 
-// Release build: TV ABIs only, R8 minified, signed with the debug keystore (see BUILD.md)
-patch(join(android, 'app/build.gradle'), [
-  [/    buildTypes \{\n        release \{\n            minifyEnabled false/, `    signingConfigs {
+// Signing, build types and ABIs. Idempotent: the block between the markers is rewritten on
+// every run, so running this script twice never duplicates anything.
+//  - release (npm run apk): sideloaded APK for TVs installed by hand, signed with the debug
+//    keystore so it keeps installing over the builds already on those TVs.
+//  - play (npm run aab): Google Play bundle, signed with the upload key described in
+//    ../keystore.properties (created with npm run play:keystore, never committed).
+{
+  const file = join(android, 'app/build.gradle')
+  let g = readFileSync(file, 'utf8')
+  // One ABI filter line (older runs of this script appended one per run).
+  g = g.replace(/^\s*\/\/ TVs and phones are ARM.*\n/gm, '').replace(/^\s*ndk \{ abiFilters[^\n]*\n/gm, '')
+  g = g.replace(/(    defaultConfig \{\n)/, `$1        // TVs and phones are ARM; x86 builds are only for emulators and double the size.\n        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }\n`)
+  const block = `    // 2bscreen:signing-begin
+    signingConfigs {
         release {
             storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
             storePassword "android"
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
+        if (playKeystoreFile.exists()) {
+            upload {
+                storeFile file(playKeystore['storeFile'])
+                storePassword playKeystore['storePassword']
+                keyAlias playKeystore['keyAlias']
+                keyPassword playKeystore['keyPassword']
+            }
+        }
     }
     buildTypes {
         release {
             signingConfig signingConfigs.release
             minifyEnabled true
-            shrinkResources true`],
-  [/(    defaultConfig \{\n)/, `$1        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }\n`],
-])
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        play {
+            initWith release
+            signingConfig playKeystoreFile.exists() ? signingConfigs.upload : null
+            matchingFallbacks = ['release']
+        }
+    }
+    // 2bscreen:signing-end
+`
+  if (g.includes('// 2bscreen:signing-begin')) {
+    g = g.replace(/    \/\/ 2bscreen:signing-begin[\s\S]*?    \/\/ 2bscreen:signing-end\n/, block)
+  } else {
+    const start = g.search(/\n    (signingConfigs|buildTypes) \{/)
+    const end = g.indexOf('\n}\n', start)
+    g = g.slice(0, start + 1) + block + g.slice(end + 1)
+  }
+  const header = `// 2bscreen:keystore
+def playKeystore = new Properties()
+def playKeystoreFile = rootProject.file('../keystore.properties')
+if (playKeystoreFile.exists()) playKeystoreFile.withInputStream { playKeystore.load(it) }
+`
+  if (!g.includes('// 2bscreen:keystore')) g = g.replace("apply plugin: 'com.android.application'\n", `apply plugin: 'com.android.application'\n\n${header}`)
+  writeFileSync(file, g)
+}
 
-console.log('Android project configured: TV manifest, banner, launcher icons, MainActivity (range), minSdk 23, SDK 35, AGP 8.7.2, Gradle 8.9')
+console.log('Android project configured: TV manifest, banner, icons, splash, name, MainActivity (range), minSdk 23, SDK 36, AGP 8.10.1, Gradle 8.11.1, release + play signing')

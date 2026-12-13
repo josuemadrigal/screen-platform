@@ -8,7 +8,8 @@ const config: CapacitorConfig = {
     // Only for CAP_CLEARTEXT test builds (local HTTP API); production is HTTPS end to end.
     allowMixedContent: !!process.env.CAP_CLEARTEXT,
     captureInput: true,
-    webContentsDebuggingEnabled: process.env.NODE_ENV !== 'production',
+    // Remote WebView debugging only in test builds (CAP_DEBUG=1 or the local-HTTP CAP_CLEARTEXT build).
+    webContentsDebuggingEnabled: !!process.env.CAP_DEBUG || !!process.env.CAP_CLEARTEXT,
   },
   // Test builds against a local API over plain HTTP (e.g. the emulator hitting http://10.0.2.2:4006):
   //   CAP_CLEARTEXT=1 npx cap sync android
@@ -24,11 +25,6 @@ const config: CapacitorConfig = {
       updateUrl: '',
       statsUrl: '',
       channelUrl: '',
-    },
-    CapacitorSQLite: {
-      iosDatabaseLocation: 'Library/CapacitorDatabase',
-      iosIsEncryption: false,
-      androidIsEncryption: false,
     },
   },
 };

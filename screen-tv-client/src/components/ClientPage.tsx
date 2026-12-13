@@ -741,6 +741,12 @@ export function ClientPage() {
         // pantallas anchas (TV, escritorio); apilados en pantallas estrechas.
         !isFullscreen && 'flex-col md:flex-row gap-8 md:gap-10 lg:gap-14 px-6 py-8'
       )}
+      // targetSdk 35+ draws edge to edge on phones: keep the form clear of the status and
+      // navigation bars (TVs have none, so the insets are 0 there).
+      style={isFullscreen ? undefined : {
+        paddingTop: 'max(2rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(2rem, env(safe-area-inset-bottom))',
+      }}
     >
       {/* ── CAPA DE VIDEO (doble buffer, nunca se destruye) ── */}
       <div className={cn(
