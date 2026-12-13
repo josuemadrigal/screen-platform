@@ -44,10 +44,13 @@ Todo lo que pide Play Console para publicar la app de TV. Los textos están list
 
 ## Contenido de la app (Play Console → Política → Contenido de la app)
 
-- **Acceso a la app:** "Todas o algunas funciones están restringidas". Crea en el panel una pantalla
-  de prueba (por ejemplo `REVISION-PLAY`) con un circuito que tenga videos, y pon en las
-  instrucciones: *"Escribe el código REVISION-PLAY en el campo Código de pantalla y pulsa Vincular."*
-  Sin esto el revisor solo ve la pantalla del código y puede rechazar la app.
+- **Acceso a la app:** "Todas o algunas funciones están restringidas". En producción ya existe la
+  pantalla `REVISION-PLAY` con el circuito "Revisión Google Play" (videos *delivery* y *seguros
+  medicos*). No hace falta usuario ni contraseña. Nombre de la instrucción: "Código de pantalla";
+  instrucciones: *"Escribe el código REVISION-PLAY en el campo Código de pantalla y pulsa Vincular.
+  La pantalla empezará a reproducir videos de muestra. Pulsa OK en el control remoto para pantalla
+  completa."* No borres esa pantalla ni ese circuito mientras la app esté publicada: Google vuelve a
+  revisar con cada actualización.
 - **Anuncios:** No contiene anuncios.
 - **Clasificación de contenido:** cuestionario IARC, categoría "Todas las demás apps". Responde "No"
   a todo (violencia, sexo, drogas, apuestas, interacción entre usuarios, compras). Sale "Apto para todos".

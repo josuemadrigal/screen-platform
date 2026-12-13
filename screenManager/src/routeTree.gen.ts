@@ -17,7 +17,6 @@ import { Route as StatusRouteImport } from './routes/status'
 import { Route as ScreensRouteImport } from './routes/screens'
 import { Route as ScreenAddRouteImport } from './routes/screen-add'
 import { Route as RolesRouteImport } from './routes/roles'
-import { Route as PlaylistsRouteImport } from './routes/playlists'
 import { Route as PlaylistNewRouteImport } from './routes/playlist-new'
 import { Route as PlaylistRouteImport } from './routes/playlist'
 import { Route as PantallasRouteImport } from './routes/pantallas'
@@ -73,11 +72,6 @@ const ScreenAddRoute = ScreenAddRouteImport.update({
 const RolesRoute = RolesRouteImport.update({
   id: '/roles',
   path: '/roles',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PlaylistsRoute = PlaylistsRouteImport.update({
-  id: '/playlists',
-  path: '/playlists',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlaylistNewRoute = PlaylistNewRouteImport.update({
@@ -172,7 +166,6 @@ export interface FileRoutesByFullPath {
   '/pantallas': typeof PantallasRoute
   '/playlist': typeof PlaylistRoute
   '/playlist-new': typeof PlaylistNewRoute
-  '/playlists': typeof PlaylistsRoute
   '/roles': typeof RolesRoute
   '/screen-add': typeof ScreenAddRoute
   '/screens': typeof ScreensRoute
@@ -199,7 +192,6 @@ export interface FileRoutesByTo {
   '/pantallas': typeof PantallasRoute
   '/playlist': typeof PlaylistRoute
   '/playlist-new': typeof PlaylistNewRoute
-  '/playlists': typeof PlaylistsRoute
   '/roles': typeof RolesRoute
   '/screen-add': typeof ScreenAddRoute
   '/screens': typeof ScreensRoute
@@ -227,7 +219,6 @@ export interface FileRoutesById {
   '/pantallas': typeof PantallasRoute
   '/playlist': typeof PlaylistRoute
   '/playlist-new': typeof PlaylistNewRoute
-  '/playlists': typeof PlaylistsRoute
   '/roles': typeof RolesRoute
   '/screen-add': typeof ScreenAddRoute
   '/screens': typeof ScreensRoute
@@ -256,7 +247,6 @@ export interface FileRouteTypes {
     | '/pantallas'
     | '/playlist'
     | '/playlist-new'
-    | '/playlists'
     | '/roles'
     | '/screen-add'
     | '/screens'
@@ -283,7 +273,6 @@ export interface FileRouteTypes {
     | '/pantallas'
     | '/playlist'
     | '/playlist-new'
-    | '/playlists'
     | '/roles'
     | '/screen-add'
     | '/screens'
@@ -310,7 +299,6 @@ export interface FileRouteTypes {
     | '/pantallas'
     | '/playlist'
     | '/playlist-new'
-    | '/playlists'
     | '/roles'
     | '/screen-add'
     | '/screens'
@@ -338,7 +326,6 @@ export interface RootRouteChildren {
   PantallasRoute: typeof PantallasRoute
   PlaylistRoute: typeof PlaylistRoute
   PlaylistNewRoute: typeof PlaylistNewRoute
-  PlaylistsRoute: typeof PlaylistsRoute
   RolesRoute: typeof RolesRoute
   ScreenAddRoute: typeof ScreenAddRoute
   ScreensRoute: typeof ScreensRoute
@@ -411,13 +398,6 @@ declare module '@tanstack/react-router' {
       path: '/roles'
       fullPath: '/roles'
       preLoaderRoute: typeof RolesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/playlists': {
-      id: '/playlists'
-      path: '/playlists'
-      fullPath: '/playlists'
-      preLoaderRoute: typeof PlaylistsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/playlist-new': {
@@ -546,7 +526,6 @@ const rootRouteChildren: RootRouteChildren = {
   PantallasRoute: PantallasRoute,
   PlaylistRoute: PlaylistRoute,
   PlaylistNewRoute: PlaylistNewRoute,
-  PlaylistsRoute: PlaylistsRoute,
   RolesRoute: RolesRoute,
   ScreenAddRoute: ScreenAddRoute,
   ScreensRoute: ScreensRoute,
