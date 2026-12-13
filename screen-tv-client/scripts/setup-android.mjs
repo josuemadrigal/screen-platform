@@ -92,6 +92,10 @@ patch(join(android, 'gradle/wrapper/gradle-wrapper.properties'), [[/gradle-[\d.]
     const end = g.indexOf('\n}\n', start)
     g = g.slice(0, start + 1) + block + g.slice(end + 1)
   }
+  // Play's automatic protection needs minSdk 24+, so npm run aab builds with -PplayMinSdk=24.
+  // Sideloaded APKs (npm run apk) keep minSdk 23 for older TVs.
+  g = g.replace(/^(\s*)minSdkVersion rootProject\.ext\.minSdkVersion\s*$/m,
+    "$1minSdkVersion(project.hasProperty('playMinSdk') ? project.property('playMinSdk').toInteger() : rootProject.ext.minSdkVersion)")
   const header = `// 2bscreen:keystore
 def playKeystore = new Properties()
 def playKeystoreFile = rootProject.file('../keystore.properties')
@@ -101,4 +105,4 @@ if (playKeystoreFile.exists()) playKeystoreFile.withInputStream { playKeystore.l
   writeFileSync(file, g)
 }
 
-console.log('Android project configured: TV manifest, banner, icons, splash, name, MainActivity (range), minSdk 23, SDK 36, AGP 8.10.1, Gradle 8.11.1, release + play signing')
+console.log('Android project configured: TV manifest, banner, icons, splash, name, MainActivity (range), minSdk 23 (Play 24), SDK 36, AGP 8.10.1, Gradle 8.11.1, release + play signing')

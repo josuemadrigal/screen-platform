@@ -9,7 +9,8 @@ VITE_BUNDLE_VERSION="$(git rev-parse HEAD)" npm run build
 npx cap sync android
 node scripts/setup-android.mjs
 node scripts/bump-version.mjs
-(cd android && ./gradlew bundlePlay -q)
+# Play's automatic protection needs minSdk 24+; sideloaded APKs keep 23.
+(cd android && ./gradlew bundlePlay -q -PplayMinSdk=24)
 AAB=android/app/build/outputs/bundle/play/app-play.aab
 MAP=android/app/build/outputs/mapping/play/mapping.txt
 echo
